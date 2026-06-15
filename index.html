@@ -1,0 +1,2292 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ParkSlot AI - Real-time AI-Powered Parking Slot Finder</title>
+    <meta name="description" content="India's leading AI-powered parking slot finder and reservation platform. Find, book, and navigate to parking slots instantly with UPI integration, LPR auto-gates, and EV charger slots.">
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <style>
+        /* CSS Reset & Variables */
+        :root {
+            --bg-color: #060813;
+            --bg-card: #0b0f1e;
+            --bg-card-hover: #12182e;
+            --border-color: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(99, 102, 241, 0.3);
+            
+            --color-primary: #6366f1;
+            --color-primary-glow: rgba(99, 102, 241, 0.15);
+            --color-accent-green: #10b981;
+            --color-accent-green-glow: rgba(16, 185, 129, 0.15);
+            --color-accent-amber: #f59e0b;
+            --color-accent-amber-glow: rgba(245, 158, 11, 0.15);
+            --color-accent-pink: #ec4899;
+            
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --text-white: #ffffff;
+            
+            --font-heading: 'Outfit', sans-serif;
+            --font-body: 'Plus Jakarta Sans', sans-serif;
+            
+            --transition-speed: 0.3s;
+            --transition-bezier: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: var(--font-body);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* Ambient Glow Backgrounds */
+        .ambient-glow {
+            position: absolute;
+            width: 600px;
+            height: 600px;
+            border-radius: 50%;
+            background: radial-gradient(circle, var(--color-primary-glow) 0%, rgba(6, 8, 19, 0) 70%);
+            z-index: -1;
+            pointer-events: none;
+            filter: blur(80px);
+        }
+        
+        .glow-1 { top: -10%; left: -10%; }
+        .glow-2 { top: 40%; right: -10%; background: radial-gradient(circle, rgba(16, 185, 129, 0.08) 0%, rgba(6, 8, 19, 0) 70%); }
+        .glow-3 { bottom: 10%; left: 10%; }
+
+        /* Typography */
+        h1, h2, h3, h4 {
+            font-family: var(--font-heading);
+            color: var(--text-white);
+            font-weight: 700;
+            letter-spacing: -0.02em;
+        }
+
+        /* Scroll Animation Classes */
+        .reveal-element {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s var(--transition-bezier), transform 0.8s var(--transition-bezier);
+        }
+
+        .reveal-element.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .delay-100 { transition-delay: 0.1s; }
+        .delay-150 { transition-delay: 0.15s; }
+        .delay-200 { transition-delay: 0.2s; }
+        .delay-300 { transition-delay: 0.3s; }
+        .delay-400 { transition-delay: 0.4s; }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: var(--bg-color);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+
+        /* Reusable Components */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: 0.8rem 1.6rem;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-radius: 9999px;
+            cursor: pointer;
+            transition: all var(--transition-speed) var(--transition-bezier);
+            font-family: var(--font-body);
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--color-primary) 0%, #4f46e5 100%);
+            color: var(--text-white);
+            border: none;
+            box-shadow: 0 4px 20px rgba(99, 102, 241, 0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.5);
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--text-white);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-outline:hover {
+            border-color: var(--color-primary);
+            background: rgba(99, 102, 241, 0.05);
+            transform: translateY(-2px);
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(99, 102, 241, 0.1);
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            color: #a5b4fc;
+            padding: 0.35rem 0.9rem;
+            border-radius: 9999px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 1.5rem;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            position: relative;
+        }
+
+        /* Navigation */
+        header {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+            background: rgba(6, 8, 19, 0.75);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border-color);
+            transition: padding var(--transition-speed) ease;
+        }
+
+        nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 80px;
+            transition: height var(--transition-speed) ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-family: var(--font-heading);
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--text-white);
+            text-decoration: none;
+            letter-spacing: -0.01em;
+        }
+
+        .logo svg {
+            width: 32px;
+            height: 32px;
+            fill: var(--color-primary);
+        }
+
+        .logo span {
+            background: linear-gradient(135deg, var(--text-white) 50%, var(--color-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2.5rem;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            font-size: 0.95rem;
+            transition: color var(--transition-speed) ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text-white);
+        }
+
+        .nav-cta {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        /* Hero Section */
+        .hero-section {
+            padding: 160px 0 100px 0;
+            position: relative;
+            background-image: radial-gradient(rgba(99, 102, 241, 0.03) 1px, transparent 0);
+            background-size: 40px 40px;
+            background-position: center top;
+        }
+
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 4rem;
+            align-items: center;
+        }
+
+        .hero-content {
+            z-index: 2;
+        }
+
+        .hero-title {
+            font-size: 3.8rem;
+            line-height: 1.1;
+            margin-bottom: 1.5rem;
+            background: linear-gradient(135deg, var(--text-white) 30%, #a5b4fc 70%, var(--color-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-tagline {
+            font-size: 1.15rem;
+            color: var(--text-muted);
+            margin-bottom: 2.5rem;
+            max-width: 540px;
+        }
+
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 3.5rem;
+        }
+
+        /* Live parking slot simulator widget */
+        .simulator-widget {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            padding: 1.8rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .simulator-widget::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--color-primary), transparent);
+        }
+
+        .sim-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .sim-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-white);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--color-accent-green);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--color-accent-green);
+            animation: pulse 1.5s infinite ease-in-out;
+        }
+
+        .sim-location {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            background: rgba(255, 255, 255, 0.03);
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            border: 1px solid var(--border-color);
+        }
+
+        .sim-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .sim-slot {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1.5px solid var(--border-color);
+            border-radius: 12px;
+            padding: 1rem 0.5rem;
+            text-align: center;
+            position: relative;
+            transition: all 0.5s var(--transition-bezier);
+            cursor: pointer;
+        }
+
+        .sim-slot.available {
+            border-color: rgba(16, 185, 129, 0.3);
+            background: rgba(16, 185, 129, 0.02);
+        }
+
+        .sim-slot.available:hover {
+            border-color: var(--color-accent-green);
+            box-shadow: 0 0 15px rgba(16, 185, 129, 0.15);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .sim-slot.occupied {
+            border-color: rgba(245, 158, 11, 0.2);
+            background: rgba(245, 158, 11, 0.02);
+        }
+
+        .sim-slot.ev-charging {
+            border-color: rgba(236, 72, 153, 0.3);
+            background: rgba(236, 72, 153, 0.02);
+        }
+
+        .slot-id {
+            font-family: var(--font-heading);
+            font-weight: 700;
+            font-size: 1.1rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-white);
+        }
+
+        .slot-status {
+            font-size: 0.7rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.02em;
+        }
+
+        .available .slot-status { color: var(--color-accent-green); }
+        .occupied .slot-status { color: var(--color-accent-amber); }
+        .ev-charging .slot-status { color: var(--color-accent-pink); }
+
+        .sim-legend {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            padding-top: 1rem;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .legend-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .legend-dot.green { background-color: var(--color-accent-green); box-shadow: 0 0 6px var(--color-accent-green); }
+        .legend-dot.amber { background-color: var(--color-accent-amber); box-shadow: 0 0 6px var(--color-accent-amber); }
+        .legend-dot.pink { background-color: var(--color-accent-pink); box-shadow: 0 0 6px var(--color-accent-pink); }
+
+        /* Trust Stats */
+        .trust-stats {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 3.5rem;
+            border-top: 1px solid var(--border-color);
+            padding-top: 2rem;
+        }
+
+        .stat-item h4 {
+            font-size: 1.8rem;
+            color: var(--text-white);
+            margin-bottom: 0.25rem;
+        }
+
+        .stat-item p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        /* Features Section */
+        .features-section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .section-header {
+            text-align: center;
+            max-width: 600px;
+            margin: 0 auto 5rem auto;
+        }
+
+        .section-header h2 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--text-white) 60%, var(--color-primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-header p {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 2rem;
+        }
+
+        .feature-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.5rem 2rem;
+            transition: all var(--transition-speed) var(--transition-bezier);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .feature-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at top right, rgba(99, 102, 241, 0.04), transparent 50%);
+            pointer-events: none;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-8px);
+            border-color: var(--border-hover);
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+            background: var(--bg-card-hover);
+        }
+
+        .feature-icon-wrapper {
+            width: 56px;
+            height: 56px;
+            border-radius: 14px;
+            background: rgba(99, 102, 241, 0.06);
+            border: 1px solid rgba(99, 102, 241, 0.15);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 2rem;
+            transition: all var(--transition-speed) ease;
+        }
+
+        .feature-card:hover .feature-icon-wrapper {
+            background: var(--color-primary);
+            border-color: var(--color-primary);
+            box-shadow: 0 0 20px var(--color-primary-glow);
+        }
+
+        .feature-icon-wrapper svg {
+            width: 24px;
+            height: 24px;
+            stroke: var(--color-primary);
+            fill: none;
+            stroke-width: 2;
+            transition: stroke var(--transition-speed) ease;
+        }
+
+        .feature-card:hover .feature-icon-wrapper svg {
+            stroke: var(--text-white);
+        }
+
+        .feature-card h3 {
+            font-size: 1.35rem;
+            margin-bottom: 1rem;
+        }
+
+        .feature-card p {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        /* Pricing Section */
+        .pricing-section {
+            padding: 100px 0;
+            position: relative;
+        }
+
+        .pricing-toggle-container {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 4rem;
+        }
+
+        .toggle-label {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            cursor: pointer;
+            transition: color 0.2s ease;
+        }
+
+        .toggle-label.active {
+            color: var(--text-white);
+        }
+
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 54px;
+            height: 28px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: rgba(255, 255, 255, 0.08);
+            border: 1px solid var(--border-color);
+            transition: .4s var(--transition-bezier);
+            border-radius: 34px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: var(--text-white);
+            transition: .4s var(--transition-bezier);
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+        }
+
+        input:checked + .slider {
+            background-color: var(--color-primary);
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+
+        .save-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--color-accent-green);
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            padding: 0.2rem 0.6rem;
+            font-size: 0.75rem;
+            font-weight: 700;
+            border-radius: 9999px;
+            text-transform: uppercase;
+        }
+
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+
+        .pricing-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 20px;
+            padding: 2.2rem 1.8rem;
+            transition: all var(--transition-speed) var(--transition-bezier);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .pricing-card.popular {
+            border-color: var(--color-primary);
+            box-shadow: 0 10px 30px rgba(99, 102, 241, 0.15);
+            background: rgba(11, 15, 30, 0.85);
+            transform: scale(1.03);
+            z-index: 2;
+        }
+
+        .popular-badge {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: var(--color-primary);
+            color: var(--text-white);
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 0.25rem 0.6rem;
+            border-radius: 6px;
+            letter-spacing: 0.05em;
+        }
+
+        .pricing-card:hover {
+            border-color: var(--border-hover);
+            transform: translateY(-5px);
+        }
+
+        .pricing-card.popular:hover {
+            border-color: var(--color-primary);
+            box-shadow: 0 15px 40px rgba(99, 102, 241, 0.25);
+            transform: scale(1.05) translateY(-5px);
+        }
+
+        .plan-name {
+            font-size: 1.15rem;
+            color: var(--text-white);
+            margin-bottom: 0.5rem;
+        }
+
+        .plan-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1.8rem;
+            min-height: 48px;
+        }
+
+        .plan-price-container {
+            display: flex;
+            align-items: baseline;
+            gap: 0.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .currency {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--text-white);
+        }
+
+        .price {
+            font-family: var(--font-heading);
+            font-size: 2.8rem;
+            font-weight: 800;
+            color: var(--text-white);
+            transition: opacity 0.2s ease;
+        }
+
+        .period {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-left: 0.25rem;
+        }
+
+        .plan-features-list {
+            list-style: none;
+            margin-bottom: 2.5rem;
+            flex-grow: 1;
+        }
+
+        .plan-features-list li {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.8rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .plan-features-list li svg {
+            width: 16px;
+            height: 16px;
+            stroke: var(--color-accent-green);
+            stroke-width: 2.5;
+            fill: none;
+            flex-shrink: 0;
+        }
+
+        .plan-cta {
+            width: 100%;
+        }
+
+        /* Booking Button FAB & Animations */
+        .booking-fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            z-index: 90;
+            background: linear-gradient(135deg, var(--color-primary) 0%, #4f46e5 100%);
+            color: var(--text-white);
+            padding: 1rem 1.8rem;
+            border-radius: 9999px;
+            font-weight: 700;
+            font-size: 1rem;
+            box-shadow: 0 8px 30px rgba(99, 102, 241, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            animation: fab-bounce 2.5s infinite;
+            transition: all var(--transition-speed) var(--transition-bezier);
+            backdrop-filter: blur(10px);
+        }
+
+        .booking-fab:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 40px rgba(99, 102, 241, 0.6);
+            animation-play-state: paused;
+        }
+
+        .booking-fab svg {
+            width: 20px;
+            height: 20px;
+            stroke: var(--text-white);
+            stroke-width: 2;
+            fill: none;
+        }
+
+        /* Booking Drawer/Modal */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(3, 4, 10, 0.8);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.4s var(--transition-bezier);
+        }
+
+        .modal-overlay.open {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .booking-modal {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 24px;
+            width: 100%;
+            max-width: 580px;
+            padding: 2.2rem;
+            position: relative;
+            transform: scale(0.9) translateY(20px);
+            transition: transform 0.4s var(--transition-bezier);
+            box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        .modal-overlay.open .booking-modal {
+            transform: scale(1) translateY(0);
+        }
+
+        .close-modal-btn {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            color: var(--text-muted);
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .close-modal-btn:hover {
+            color: var(--text-white);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .modal-title {
+            font-size: 1.6rem;
+            margin-bottom: 0.5rem;
+            text-align: center;
+        }
+
+        .modal-subtitle {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 2rem;
+            text-align: center;
+        }
+
+        /* Stepper Flow */
+        .step-indicators {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 2rem;
+            position: relative;
+            max-width: 320px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .step-indicators::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: var(--border-color);
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        .step-dot {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 2px solid var(--border-color);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+
+        .step-dot.active {
+            border-color: var(--color-primary);
+            color: var(--text-white);
+            background: var(--color-primary);
+            box-shadow: 0 0 10px var(--color-primary-glow);
+        }
+
+        .step-dot.completed {
+            border-color: var(--color-accent-green);
+            color: var(--text-white);
+            background: var(--color-accent-green);
+        }
+
+        .modal-step {
+            display: none;
+        }
+
+        .modal-step.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* Step 1: Slot Selector Grid */
+        .modal-grid-container {
+            margin-bottom: 1.5rem;
+        }
+
+        .grid-header-label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 0.75rem;
+            font-weight: 600;
+        }
+
+        .modal-slot-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.8rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .slot-selector-card {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 0.8rem 0.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .slot-selector-card.available {
+            border-color: rgba(16, 185, 129, 0.2);
+        }
+
+        .slot-selector-card.available:hover {
+            border-color: var(--color-accent-green);
+            background: rgba(16, 185, 129, 0.05);
+        }
+
+        .slot-selector-card.selected {
+            border-color: var(--color-primary) !important;
+            background: rgba(99, 102, 241, 0.15) !important;
+            box-shadow: 0 0 10px rgba(99, 102, 241, 0.2);
+        }
+
+        .slot-selector-card.occupied {
+            border-color: rgba(245, 158, 11, 0.1);
+            background: rgba(255, 255, 255, 0.01);
+            opacity: 0.35;
+            cursor: not-allowed;
+        }
+
+        .slot-selector-card .name {
+            font-weight: 700;
+            color: var(--text-white);
+            margin-bottom: 0.2rem;
+        }
+
+        .slot-selector-card .status {
+            font-size: 0.65rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .slot-selector-card.available .status { color: var(--color-accent-green); }
+        .slot-selector-card.occupied .status { color: var(--color-accent-amber); }
+
+        /* Step 2: Form Details */
+        .form-group {
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .form-group input, .form-group select {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 0.8rem 1rem;
+            font-family: var(--font-body);
+            color: var(--text-white);
+            font-size: 0.95rem;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus, .form-group select:focus {
+            outline: none;
+            border-color: var(--color-primary);
+            background: rgba(255, 255, 255, 0.05);
+            box-shadow: 0 0 10px var(--color-primary-glow);
+        }
+
+        /* Step 3: Payment Simulation */
+        .payment-loader {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 3rem 0;
+            text-align: center;
+        }
+
+        .spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(99, 102, 241, 0.1);
+            border-top: 4px solid var(--color-primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 2rem;
+        }
+
+        .payment-qr {
+            width: 180px;
+            height: 180px;
+            background: white;
+            padding: 10px;
+            border-radius: 12px;
+            margin: 1rem auto 2rem auto;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .payment-qr svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .payment-upi-apps {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+
+        .upi-badge {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.35rem 0.8rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        /* Step 4: Digital Receipt */
+        .ticket-wrapper {
+            background: linear-gradient(185deg, #10142a 0%, #0d1020 100%);
+            border: 1.5px dashed rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 1.8rem;
+            position: relative;
+            margin-bottom: 2rem;
+        }
+
+        .ticket-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 1.5px dashed rgba(255, 255, 255, 0.1);
+        }
+
+        .ticket-logo {
+            font-weight: 800;
+            color: var(--text-white);
+            font-size: 1.1rem;
+        }
+
+        .ticket-badge {
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--color-accent-green);
+            padding: 0.2rem 0.6rem;
+            border-radius: 6px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+
+        .ticket-label {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-bottom: 0.2rem;
+        }
+
+        .ticket-value {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: var(--text-white);
+        }
+
+        .ticket-qr-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border-top: 1.5px dashed rgba(255, 255, 255, 0.1);
+            padding-top: 1.5rem;
+        }
+
+        .ticket-qr {
+            width: 110px;
+            height: 110px;
+            background: white;
+            padding: 6px;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+        }
+
+        .ticket-qr svg {
+            width: 100%;
+            height: 100%;
+        }
+
+        .ticket-instructions {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-top: 2rem;
+        }
+
+        .modal-actions button, .modal-actions a {
+            flex: 1;
+        }
+
+        /* Footer */
+        footer {
+            background-color: #03050b;
+            border-top: 1px solid var(--border-color);
+            padding: 80px 0 30px 0;
+            position: relative;
+        }
+
+        .footer-grid {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr 0.8fr 1.2fr;
+            gap: 4rem;
+            margin-bottom: 50px;
+        }
+
+        .footer-logo {
+            font-family: var(--font-heading);
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: var(--text-white);
+            margin-bottom: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            text-decoration: none;
+        }
+
+        .footer-logo svg {
+            width: 28px;
+            height: 28px;
+            fill: var(--color-primary);
+        }
+
+        .footer-desc {
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            margin-bottom: 1.5rem;
+            max-width: 280px;
+        }
+
+        .app-badges {
+            display: flex;
+            gap: 0.75rem;
+        }
+
+        .footer-title {
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-white);
+            margin-bottom: 1.5rem;
+        }
+
+        .footer-links {
+            list-style: none;
+        }
+
+        .footer-links li {
+            margin-bottom: 0.8rem;
+        }
+
+        .footer-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s ease, padding-left 0.2s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--text-white);
+            padding-left: 4px;
+        }
+
+        .newsletter-form {
+            position: relative;
+        }
+
+        .newsletter-desc {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 1rem;
+        }
+
+        .newsletter-input-group {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .newsletter-input-group input {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 0.7rem 1rem;
+            font-family: var(--font-body);
+            color: var(--text-white);
+            font-size: 0.85rem;
+            flex-grow: 1;
+        }
+
+        .newsletter-input-group input:focus {
+            outline: none;
+            border-color: var(--color-primary);
+        }
+
+        .newsletter-input-group button {
+            padding: 0.7rem 1.2rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid var(--border-color);
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.85rem;
+            color: var(--text-muted);
+        }
+
+        .social-links {
+            display: flex;
+            gap: 1.2rem;
+        }
+
+        .social-links a {
+            color: var(--text-muted);
+            transition: color 0.2s ease;
+            text-decoration: none;
+        }
+
+        .social-links a:hover {
+            color: var(--color-primary);
+        }
+
+        /* Keyframes Animations */
+        @keyframes pulse {
+            0% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0.5);
+            }
+            70% {
+                transform: scale(1);
+                box-shadow: 0 0 0 6px rgba(16, 185, 129, 0);
+            }
+            100% {
+                transform: scale(0.95);
+                box-shadow: 0 0 0 0 rgba(16, 185, 129, 0);
+            }
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fab-bounce {
+            0%, 20%, 50%, 80%, 100% {
+                transform: translateY(0);
+            }
+            40% {
+                transform: translateY(-12px);
+            }
+            60% {
+                transform: translateY(-6px);
+            }
+        }
+
+        /* Responsive Breakpoints */
+        @media (max-width: 1024px) {
+            .hero-grid {
+                grid-template-columns: 1fr;
+                gap: 3.5rem;
+                text-align: center;
+            }
+            .hero-tagline {
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .hero-actions {
+                justify-content: center;
+            }
+            .trust-stats {
+                max-width: 600px;
+                margin-left: auto;
+                margin-right: auto;
+            }
+            .features-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            .pricing-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 2rem;
+            }
+            .pricing-card.popular {
+                transform: scale(1);
+            }
+            .pricing-card.popular:hover {
+                transform: translateY(-5px);
+            }
+            .footer-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 3rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 0;
+            }
+            nav {
+                height: 70px;
+            }
+            .nav-links, .nav-cta .btn {
+                display: none;
+            }
+            .hero-title {
+                font-size: 2.8rem;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .pricing-grid {
+                grid-template-columns: 1fr;
+                max-width: 420px;
+                margin: 0 auto;
+            }
+            .footer-grid {
+                grid-template-columns: 1fr;
+                gap: 2.5rem;
+            }
+            .footer-bottom {
+                flex-direction: column;
+                gap: 1.5rem;
+                text-align: center;
+            }
+            .booking-fab {
+                bottom: 20px;
+                right: 20px;
+                padding: 0.8rem 1.4rem;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Ambient Glow effects -->
+    <div class="ambient-glow glow-1"></div>
+    <div class="ambient-glow glow-2"></div>
+    <div class="ambient-glow glow-3"></div>
+
+    <!-- Navigation Bar -->
+    <header id="header">
+        <div class="container">
+            <nav>
+                <a href="#" class="logo">
+                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                    </svg>
+                    <span>ParkSlot AI</span>
+                </a>
+                
+                <ul class="nav-links">
+                    <li><a href="#features">Features</a></li>
+                    <li><a href="#simulator">Live Feed</a></li>
+                    <li><a href="#pricing">Pricing</a></li>
+                </ul>
+
+                <div class="nav-cta">
+                    <button class="btn btn-outline btn-open-booking">Book Slot</button>
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <div class="container">
+            <div class="hero-grid">
+                
+                <div class="hero-content reveal-element">
+                    <div class="badge">
+                        <span class="live-dot"></span> Powered by Computer Vision
+                    </div>
+                    <h1 class="hero-title">Stop Circling.<br>Start Parking.</h1>
+                    <p class="hero-tagline">
+                        ParkSlot AI is India's most advanced smart parking network. Locate vacant spots in real-time, reserve EV-ready zones, and glide through automated UPI gates without waiting.
+                    </p>
+                    
+                    <div class="hero-actions">
+                        <button class="btn btn-primary btn-open-booking">Book Live Slot</button>
+                        <a href="#features" class="btn btn-outline">Explore Tech</a>
+                    </div>
+
+                    <div class="trust-stats">
+                        <div class="stat-item">
+                            <h4>45,000+</h4>
+                            <p>Daily Bookings</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>99.8%</h4>
+                            <p>LPR Detection Acc.</p>
+                        </div>
+                        <div class="stat-item">
+                            <h4>4.9 ★</h4>
+                            <p>Play Store Rating</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Live Simulator Widget Column -->
+                <div class="reveal-element delay-200" id="simulator">
+                    <div class="simulator-widget">
+                        <div class="sim-header">
+                            <div class="sim-title">
+                                <span class="live-dot"></span> Live AI Slot Feed
+                            </div>
+                            <div class="sim-location">Bengaluru Indiranagar Hub</div>
+                        </div>
+
+                        <!-- 8 slots representation -->
+                        <div class="sim-grid" id="live-sim-grid">
+                            <div class="sim-slot available" data-slot="A1">
+                                <div class="slot-id">A1</div>
+                                <div class="slot-status">Available</div>
+                            </div>
+                            <div class="sim-slot occupied" data-slot="A2">
+                                <div class="slot-id">A2</div>
+                                <div class="slot-status">Occupied</div>
+                            </div>
+                            <div class="sim-slot available" data-slot="A3">
+                                <div class="slot-id">A3</div>
+                                <div class="slot-status">Available</div>
+                            </div>
+                            <div class="sim-slot ev-charging" data-slot="A4">
+                                <div class="slot-id">A4</div>
+                                <div class="slot-status">EV Charge</div>
+                            </div>
+                            <div class="sim-slot occupied" data-slot="B1">
+                                <div class="slot-id">B1</div>
+                                <div class="slot-status">Occupied</div>
+                            </div>
+                            <div class="sim-slot available" data-slot="B2">
+                                <div class="slot-id">B2</div>
+                                <div class="slot-status">Available</div>
+                            </div>
+                            <div class="sim-slot available" data-slot="B3">
+                                <div class="slot-id">B3</div>
+                                <div class="slot-status">Available</div>
+                            </div>
+                            <div class="sim-slot occupied" data-slot="B4">
+                                <div class="slot-id">B4</div>
+                                <div class="slot-status">Occupied</div>
+                            </div>
+                        </div>
+
+                        <div class="sim-legend">
+                            <div class="legend-item">
+                                <span class="legend-dot green"></span>
+                                <span>Available</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot amber"></span>
+                                <span>Occupied</span>
+                            </div>
+                            <div class="legend-item">
+                                <span class="legend-dot pink"></span>
+                                <span>EV Charge Active</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section (3 Logs) -->
+    <section class="features-section" id="features">
+        <div class="container">
+            <div class="section-header reveal-element">
+                <div class="badge">Innovation</div>
+                <h2>Next-Gen AI Parking Tech</h2>
+                <p>Designed to navigate the chaos of modern Indian urban traffic and commercial structures.</p>
+            </div>
+
+            <div class="features-grid">
+                
+                <!-- Feature 1 -->
+                <div class="feature-card reveal-element">
+                    <div class="feature-icon-wrapper">
+                        <!-- Camera with Radar Icon -->
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                            <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                    </div>
+                    <h3>Computer Vision Detection</h3>
+                    <p>Overhead smart cameras analyze active garages constantly. Live vacant metrics are pushed straight to your vehicle navigator with 99.8% precision, cutting circling times by 85%.</p>
+                </div>
+
+                <!-- Feature 2 -->
+                <div class="feature-card reveal-element delay-150">
+                    <div class="feature-icon-wrapper">
+                        <!-- RFID / LPR Gate Icon -->
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <rect x="3" y="11" width="18" height="10" rx="2"/>
+                            <path d="M12 2v6M9 5h6"/>
+                            <circle cx="12" cy="16" r="1"/>
+                        </svg>
+                    </div>
+                    <h3>LPR Entry & UPI Auto-Pay</h3>
+                    <p>High-speed license plate recognition scans your vehicle upon approach. The boom-gate lifts automatically within 0.8 seconds, with session parking charges dynamically billed to your registered UPI or Fastag.</p>
+                </div>
+
+                <!-- Feature 3 -->
+                <div class="feature-card reveal-element delay-300">
+                    <div class="feature-icon-wrapper">
+                        <!-- EV Battery Charging Icon -->
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M5 18H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h2M19 6h2a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-2"/>
+                            <path d="M6 6h11v12H6zM11 9l-2 3h4l-2 3"/>
+                        </svg>
+                    </div>
+                    <h3>Priority EV Charging Slots</h3>
+                    <p>Reserve smart parking spaces pre-equipped with 60kW DC Hyperchargers. Manage battery heating, monitor charging speed, and finalize payments effortlessly inside our modular UI.</p>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Pricing Section (4 Plans) -->
+    <section class="pricing-section" id="pricing">
+        <div class="container">
+            <div class="section-header reveal-element">
+                <div class="badge">Flexible Plans</div>
+                <h2>Simple, Predictable Pricing</h2>
+                <p>Choose the model that fits your lifestyle. Save up to 20% by subscribing to our annual passes.</p>
+            </div>
+
+            <!-- Billing Toggle -->
+            <div class="pricing-toggle-container reveal-element">
+                <span class="toggle-label active" id="label-monthly">Monthly Billing</span>
+                <label class="switch">
+                    <input type="checkbox" id="pricing-checkbox">
+                    <span class="slider"></span>
+                </label>
+                <span class="toggle-label" id="label-annual">Annual Billing <span class="save-badge">Save 20%</span></span>
+            </div>
+
+            <div class="pricing-grid">
+                
+                <!-- Plan 1: Hourly Explorer -->
+                <div class="pricing-card reveal-element">
+                    <div class="plan-name">Hourly Pass</div>
+                    <div class="plan-desc">For short shopping trips, quick dinners, or quick business errands.</div>
+                    
+                    <div class="plan-price-container">
+                        <span class="currency">₹</span>
+                        <span class="price" data-monthly="30" data-annual="24">30</span>
+                        <span class="period">/hr</span>
+                    </div>
+
+                    <ul class="plan-features-list">
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Live slot tracking</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>App navigation link</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Standard entry lane</span>
+                        </li>
+                    </ul>
+
+                    <button class="btn btn-outline plan-cta btn-open-booking">Book Slot</button>
+                </div>
+
+                <!-- Plan 2: Daily Commuter -->
+                <div class="pricing-card reveal-element delay-100">
+                    <div class="plan-name">Daily Commuter</div>
+                    <div class="plan-desc">Perfect for corporate employees driving to high-density tech parks.</div>
+                    
+                    <div class="plan-price-container">
+                        <span class="currency">₹</span>
+                        <span class="price" data-monthly="149" data-annual="119">149</span>
+                        <span class="period">/day</span>
+                    </div>
+
+                    <ul class="plan-features-list">
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>1 guaranteed reservation</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>LPR auto-gate access</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>UPI integration & auto-pay</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Priority customer support</span>
+                        </li>
+                    </ul>
+
+                    <button class="btn btn-outline plan-cta btn-open-booking">Book Pass</button>
+                </div>
+
+                <!-- Plan 3: Monthly Premium (Popular) -->
+                <div class="pricing-card popular reveal-element delay-200">
+                    <div class="popular-badge">Best Value</div>
+                    <div class="plan-name">Monthly Pass</div>
+                    <div class="plan-desc">For urban residential areas or everyday commuters seeking premium convenience.</div>
+                    
+                    <div class="plan-price-container">
+                        <span class="currency">₹</span>
+                        <span class="price" data-monthly="2499" data-annual="1999">2,499</span>
+                        <span class="period">/mo</span>
+                    </div>
+
+                    <ul class="plan-features-list">
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Unlimited entries & exits</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Dedicated fixed slot option</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>EV Charging priority queue</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Wash and vacuum service add-on</span>
+                        </li>
+                    </ul>
+
+                    <button class="btn btn-primary plan-cta btn-open-booking">Subscribe Now</button>
+                </div>
+
+                <!-- Plan 4: Enterprise Hub -->
+                <div class="pricing-card reveal-element delay-300">
+                    <div class="plan-name">Enterprise Hub</div>
+                    <div class="plan-desc">For malls, large tech centers, hospitals, and real-estate operators.</div>
+                    
+                    <div class="plan-price-container">
+                        <span class="price">Custom</span>
+                    </div>
+
+                    <ul class="plan-features-list">
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Camera vision API integration</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>Custom analytics dashboard</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>White-label app compatibility</span>
+                        </li>
+                        <li>
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20 6L9 17l-5-5"/></svg>
+                            <span>24/7 dedicated support team</span>
+                        </li>
+                    </ul>
+
+                    <a href="mailto:enterprise@parkslot.ai?subject=Enterprise Inquiry" class="btn btn-outline plan-cta">Contact Sales</a>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- Floating Action Button (FAB) -->
+    <button class="booking-fab" id="fab-book-slot">
+        <!-- Calendar/Clock Icon -->
+        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+        <span>Book Slot ⚡</span>
+    </button>
+
+    <!-- Interactive Booking Modal (Stepper Flow) -->
+    <div class="modal-overlay" id="booking-modal-overlay">
+        <div class="booking-modal">
+            <button class="close-modal-btn" id="btn-close-modal">
+                <!-- Close X Icon -->
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                    <line x1="6" y1="6" x2="18" y2="18"></line>
+                </svg>
+            </button>
+            
+            <h3 class="modal-title">Book Parking Slot</h3>
+            <p class="modal-subtitle">AI-Powered Reservation in real time</p>
+
+            <!-- Stepper indicators -->
+            <div class="step-indicators">
+                <div class="step-dot active" data-step="1">1</div>
+                <div class="step-dot" data-step="2">2</div>
+                <div class="step-dot" data-step="3">3</div>
+                <div class="step-dot" data-step="4">4</div>
+            </div>
+
+            <form id="booking-flow-form">
+                
+                <!-- STEP 1: Select parking slot -->
+                <div class="modal-step active" id="modal-step-1">
+                    <div class="modal-grid-container">
+                        <div class="grid-header-label">Choose an Available Slot (Indiranagar Hub)</div>
+                        <div class="modal-slot-grid" id="modal-slot-grid">
+                            <!-- Slots generated via JS to mirror live state -->
+                        </div>
+                    </div>
+                    <div class="modal-actions">
+                        <div></div>
+                        <button type="button" class="btn btn-primary" id="btn-step1-next" disabled>Select Slot & Continue</button>
+                    </div>
+                </div>
+
+                <!-- STEP 2: Vehicle & Driver info -->
+                <div class="modal-step" id="modal-step-2">
+                    <div class="form-group">
+                        <label for="vehicle-number">Vehicle Registration Number (Indian Format)</label>
+                        <input type="text" id="vehicle-number" placeholder="e.g. KA-03-MM-1234" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="vehicle-type">Vehicle Type</label>
+                        <select id="vehicle-type">
+                            <option value="sedan">Sedan / Hatchback</option>
+                            <option value="suv">SUV / Luxury</option>
+                            <option value="ev">Electric Vehicle (EV)</option>
+                            <option value="twowheeler">Two Wheeler</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="duration-select">Duration of Stay</label>
+                        <select id="duration-select">
+                            <option value="1">1 Hour (₹30)</option>
+                            <option value="3">3 Hours (₹90)</option>
+                            <option value="6">6 Hours (₹180)</option>
+                            <option value="24">24 Hours (₹149 pass)</option>
+                        </select>
+                    </div>
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline" id="btn-step2-prev">Back</button>
+                        <button type="button" class="btn btn-primary" id="btn-step2-next">Confirm Details</button>
+                    </div>
+                </div>
+
+                <!-- STEP 3: Payment Simulation -->
+                <div class="modal-step" id="modal-step-3">
+                    <div class="payment-loader" id="payment-processing" style="display: none;">
+                        <div class="spinner"></div>
+                        <h4>Securing Slot & Requesting Payment</h4>
+                        <p class="modal-subtitle">Open GPay, PhonePe, or BHIM app to approve the payment request...</p>
+                    </div>
+                    
+                    <div id="payment-gateways">
+                        <h4 style="text-align: center; margin-bottom: 1.5rem;">UPI Scan to Pay</h4>
+                        <!-- Mock QR Code -->
+                        <div class="payment-qr">
+                            <!-- SVG QR placeholder -->
+                            <svg width="140" height="140" viewBox="0 0 29 29" fill="black">
+                                <path d="M0 0h9v9H0zm1 1v7h7V1zm8 0h1v1H9zm1 0h1v1h-1zm1 0h1v2h-1zm0 2h1v1h-1zm1-1h1v1h-1zm2-1h1v3h-1zm-1 2h1v1h-1zm2-2h4v4h-4zm1 1v2h2v-2zm-3 2h1v1h-1zm5 0h1v2h-1zm-1 1h1v1h-1zm-1 0h1v1h-1zm-2 1h2v1h-2zm-3-2v1H9v-1zm1 2h1v1H9v-1zm-1 1h1v1H8zm1 1h1v1H9zm1-2h2v1h-2zm3 1h1v1h-1zm-1 1h1v1h-1zm-1 1h2v1h-2zm4-3h1v2h-1zm1 1h1v2h-1zm-1 2h1v1h-1zm-5-3h1v1H9zm-5 4h9v9H0zm1 1v7h7v-7zm13-5h2v1h-2zm3 0h1v2h-1zm-2 1h1v1h-1zm5-1h2v2h-2zm-1 2h1v1h-1zm2-1h1v2h-1zm-2 1h1v1h-1zm-3 1h2v1h-2zm1 1h1v1h-1zm-1 1h1v1h-1zm4-3v2h-1v-2zm2 1v1h-1v-1zm-1 2h1v2h-1zm-3-1h1v1h-1zm-1 1h2v1h-2zm4 0h1v1h-1zm-1 1h1v1h-1zm-3 1h2v1h-2zm-3 0h1v1h-1zm2 1h1v1h-1zm-1 1h1v1h-1zm-6-9h1v1H3zm1 1h2v2H4zm-1 3h3v1H3zm13 1h1v1h-1zM0 20h9v9H0zm1 1v7h7v-7zm11-1h1v1h-1zm1 1h1v1h-1zm-1 1h1v1h-1zm3-2h2v1h-2zm1 2h1v1h-1zm-1 1h1v1h-1zm4-3h1v2h-1zm1 1h1v2h-1zm-1 2h1v1h-1z"/>
+                            </svg>
+                        </div>
+                        <p class="modal-subtitle" style="margin-bottom: 1rem;">Scan with any UPI app to pay dynamically</p>
+                        <div class="payment-upi-apps">
+                            <span class="upi-badge">GPay</span>
+                            <span class="upi-badge">PhonePe</span>
+                            <span class="upi-badge">Paytm</span>
+                            <span class="upi-badge">BHIM</span>
+                        </div>
+                    </div>
+                    
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-outline" id="btn-step3-prev">Back</button>
+                        <button type="button" class="btn btn-primary" id="btn-simulate-pay">Simulate Payment Success</button>
+                    </div>
+                </div>
+
+                <!-- STEP 4: Success Ticket Receipt -->
+                <div class="modal-step" id="modal-step-4">
+                    <div style="text-align: center; margin-bottom: 1rem;">
+                        <!-- Large Checkmark animated -->
+                        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="var(--color-accent-green)" stroke-width="3" style="filter: drop-shadow(0 0 8px var(--color-accent-green-glow))">
+                            <polyline points="20 6 9 17 4 12"></polyline>
+                        </svg>
+                        <h4 style="margin-top: 1rem; font-size: 1.35rem;">Booking Confirmed!</h4>
+                        <p class="modal-subtitle">Your spot has been reserved dynamically via AI.</p>
+                    </div>
+
+                    <div class="ticket-wrapper">
+                        <div class="ticket-header">
+                            <span class="ticket-logo">ParkSlot AI Ticket</span>
+                            <span class="ticket-badge">Paid & Reserved</span>
+                        </div>
+                        <div class="ticket-grid">
+                            <div>
+                                <div class="ticket-label">HUB LOCATION</div>
+                                <div class="ticket-value">Indiranagar Hub, BLR</div>
+                            </div>
+                            <div>
+                                <div class="ticket-label">RESERVED SLOT</div>
+                                <div class="ticket-value" id="ticket-slot-id">A3</div>
+                            </div>
+                            <div>
+                                <div class="ticket-label">VEHICLE PLATE</div>
+                                <div class="ticket-value" id="ticket-vehicle-plate">KA-03-MM-1234</div>
+                            </div>
+                            <div>
+                                <div class="ticket-label">DURATION</div>
+                                <div class="ticket-value" id="ticket-duration">3 Hours</div>
+                            </div>
+                            <div>
+                                <div class="ticket-label">BOOKING ID</div>
+                                <div class="ticket-value" id="ticket-booking-ref">PS-8829-1A3</div>
+                            </div>
+                            <div>
+                                <div class="ticket-label">ENTRY CODE</div>
+                                <div class="ticket-value">LPR SCAN ACTIVE</div>
+                            </div>
+                        </div>
+
+                        <div class="ticket-qr-container">
+                            <div class="ticket-qr">
+                                <!-- QR code for entry verification -->
+                                <svg width="98" height="98" viewBox="0 0 29 29" fill="black">
+                                    <path d="M0 0h9v9H0zm1 1v7h7V1zm8 0h1v1H9zm1 0h1v1h-1zm1 0h1v2h-1zm0 2h1v1h-1zm1-1h1v1h-1zm2-1h1v3h-1zm-1 2h1v1h-1zm2-2h4v4h-4zm1 1v2h2v-2zm-3 2h1v1h-1zm5 0h1v2h-1zm-1 1h1v1h-1zm-1 0h1v1h-1zm-2 1h2v1h-2zm-3-2v1H9v-1zm1 2h1v1H9v-1zm-1 1h1v1H8zm1 1h1v1H9zm1-2h2v1h-2zm3 1h1v1h-1zm-1 1h1v1h-1zm-1 1h2v1h-2zm4-3h1v2h-1zm1 1h1v2h-1zm-1 2h1v1h-1zm-5-3h1v1H9zm-5 4h9v9H0zm1 1v7h7v-7zm13-5h2v1h-2zm3 0h1v2h-1zm-2 1h1v1h-1zm5-1h2v2h-2zm-1 2h1v1h-1zm2-1h1v2h-1zm-2 1h1v1h-1zm-3 1h2v1h-2zm1 1h1v1h-1zm-1 1h1v1h-1zm4-3v2h-1v-2zm2 1v1h-1v-1zm-1 2h1v2h-1zm-3-1h1v1h-1zm-1 1h2v1h-2zm4 0h1v1h-1zm-1 1h1v1h-1zm-3 1h2v1h-2zm-3 0h1v1h-1zm2 1h1v1h-1zm-1 1h1v1h-1zm-6-9h1v1H3zm1 1h2v2H4zm-1 3h3v1H3zm13 1h1v1h-1zM0 20h9v9H0zm1 1v7h7v-7zm11-1h1v1h-1zm1 1h1v1h-1zm-1 1h1v1h-1zm3-2h2v1h-2zm1 2h1v1h-1zm-1 1h1v1h-1zm4-3h1v2h-1zm1 1h1v2h-1zm-1 2h1v1h-1z"/>
+                                </svg>
+                            </div>
+                            <p class="ticket-instructions">Drive to Indiranagar Hub entrance. Overhead camera will scan plate automatically.</p>
+                        </div>
+                    </div>
+
+                    <div class="modal-actions">
+                        <button type="button" class="btn btn-primary" id="btn-close-receipt">Finish & Exit</button>
+                    </div>
+                </div>
+
+            </form>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-grid">
+                
+                <div>
+                    <a href="#" class="footer-logo">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.5 16c-.83 0-1.5-.67-1.5-1.5S5.67 13 6.5 13s1.5.67 1.5 1.5S7.33 16 6.5 16zm11 0c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zM5 11l1.5-4.5h11L19 11H5z"/>
+                        </svg>
+                        <span>ParkSlot AI</span>
+                    </a>
+                    <p class="footer-desc">
+                        Pioneering the future of urban mobility with state-of-the-art computer vision algorithms.
+                    </p>
+                    <div class="app-badges">
+                        <!-- Custom mock application download badges -->
+                        <span class="upi-badge" style="padding: 0.5rem 1rem;">Google Play</span>
+                        <span class="upi-badge" style="padding: 0.5rem 1rem;">App Store</span>
+                    </div>
+                </div>
+
+                <div>
+                    <h4 class="footer-title">Platform</h4>
+                    <ul class="footer-links">
+                        <li><a href="#features">AI Technology</a></li>
+                        <li><a href="#simulator">Live Feeds</a></li>
+                        <li><a href="#pricing">Pricing Plans</a></li>
+                        <li><a href="#">Security Audits</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-title">Active Hubs</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Bengaluru</a></li>
+                        <li><a href="#">Mumbai</a></li>
+                        <li><a href="#">Delhi NCR</a></li>
+                        <li><a href="#">Pune</a></li>
+                        <li><a href="#">Hyderabad</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="footer-title">Stay Updated</h4>
+                    <p class="newsletter-desc">Get the latest reports on smart traffic developments and priority station rollouts.</p>
+                    <form class="newsletter-form" onsubmit="event.preventDefault(); alert('Subscribed successfully!'); this.reset();">
+                        <div class="newsletter-input-group">
+                            <input type="email" placeholder="Enter your email" required>
+                            <button type="submit" class="btn btn-primary">Join</button>
+                        </div>
+                    </form>
+                </div>
+
+            </div>
+
+            <div class="footer-bottom">
+                <p>&copy; 2026 ParkSlot AI Technologies Pvt. Ltd. All rights reserved.</p>
+                <div class="social-links">
+                    <a href="#">Twitter</a>
+                    <a href="#">LinkedIn</a>
+                    <a href="#">GitHub</a>
+                    <a href="#">Instagram</a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // --- 1. Real-Time Parking Slot Simulator ---
+        const liveSimGrid = document.getElementById('live-sim-grid');
+        
+        // Simulates realistic random updates to the parking slot sensor feed
+        function simulateRealTimeUpdates() {
+            const slots = liveSimGrid.querySelectorAll('.sim-slot');
+            
+            // Pick 1-2 random slots to change state
+            const numChanges = Math.floor(Math.random() * 2) + 1;
+            
+            for (let i = 0; i < numChanges; i++) {
+                const randomIndex = Math.floor(Math.random() * slots.length);
+                const slot = slots[randomIndex];
+                
+                // Randomly assign a new status
+                const rand = Math.random();
+                if (rand < 0.45) {
+                    slot.className = 'sim-slot available';
+                    slot.querySelector('.slot-status').textContent = 'Available';
+                } else if (rand < 0.8) {
+                    slot.className = 'sim-slot occupied';
+                    slot.querySelector('.slot-status').textContent = 'Occupied';
+                } else {
+                    slot.className = 'sim-slot ev-charging';
+                    slot.querySelector('.slot-status').textContent = 'EV Charge';
+                }
+            }
+        }
+        
+        // Run simulator updates every 3.5 seconds
+        setInterval(simulateRealTimeUpdates, 3500);
+
+        // --- 2. Pricing Toggle Functionality ---
+        const pricingCheckbox = document.getElementById('pricing-checkbox');
+        const labelMonthly = document.getElementById('label-monthly');
+        const labelAnnual = document.getElementById('label-annual');
+        const priceElements = document.querySelectorAll('.price');
+
+        pricingCheckbox.addEventListener('change', () => {
+            const isAnnual = pricingCheckbox.checked;
+            
+            // Toggle active classes on labels
+            if (isAnnual) {
+                labelAnnual.classList.add('active');
+                labelMonthly.classList.remove('active');
+            } else {
+                labelMonthly.classList.add('active');
+                labelAnnual.classList.remove('active');
+            }
+            
+            // Transition and change prices
+            priceElements.forEach(priceEl => {
+                priceEl.style.opacity = '0';
+                
+                setTimeout(() => {
+                    if (isAnnual) {
+                        const annualVal = priceEl.getAttribute('data-annual');
+                        if (annualVal) {
+                            priceEl.textContent = Number(annualVal).toLocaleString('en-IN');
+                        }
+                    } else {
+                        const monthlyVal = priceEl.getAttribute('data-monthly');
+                        if (monthlyVal) {
+                            priceEl.textContent = Number(monthlyVal).toLocaleString('en-IN');
+                        }
+                    }
+                    priceEl.style.opacity = '1';
+                }, 200);
+            });
+        });
+
+        // --- 3. Scroll reveal animation utilizing Intersection Observer ---
+        const revealElements = document.querySelectorAll('.reveal-element');
+
+        const revealObserver = new IntersectionObserver((entries, observer) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('active');
+                    // Stop observing once revealed to ensure performance
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.12,
+            rootMargin: '0px 0px -50px 0px'
+        });
+
+        revealElements.forEach(element => {
+            revealObserver.observe(element);
+        });
+
+        // Shrink header background on scroll
+        const header = document.getElementById('header');
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50) {
+                header.style.padding = '0.2rem 0';
+                header.style.background = 'rgba(6, 8, 19, 0.9)';
+            } else {
+                header.style.padding = '0';
+                header.style.background = 'rgba(6, 8, 19, 0.75)';
+            }
+        });
+
+        // --- 4. Interactive Booking Modal Stepper Flow ---
+        const bookingModalOverlay = document.getElementById('booking-modal-overlay');
+        const closeBtn = document.getElementById('btn-close-modal');
+        const openBtnList = document.querySelectorAll('.btn-open-booking, #fab-book-slot');
+        const modalSlotGrid = document.getElementById('modal-slot-grid');
+        
+        // Stepper Controls
+        const steps = document.querySelectorAll('.modal-step');
+        const dots = document.querySelectorAll('.step-dot');
+        
+        let currentStep = 1;
+        let selectedSlot = null;
+        let vehiclePlate = '';
+        let stayDuration = '3 Hours';
+
+        // Open Modal
+        openBtnList.forEach(btn => {
+            btn.addEventListener('click', () => {
+                resetBookingFlow();
+                generateModalSlots();
+                bookingModalOverlay.classList.add('open');
+            });
+        });
+
+        // Close Modal
+        closeBtn.addEventListener('click', () => {
+            bookingModalOverlay.classList.remove('open');
+        });
+
+        bookingModalOverlay.addEventListener('click', (e) => {
+            if (e.target === bookingModalOverlay) {
+                bookingModalOverlay.classList.remove('open');
+            }
+        });
+
+        // Generate Grid inside Modal dynamically syncing with active simulator states
+        function generateModalSlots() {
+            modalSlotGrid.innerHTML = '';
+            const liveSlots = liveSimGrid.querySelectorAll('.sim-slot');
+            
+            liveSlots.forEach(liveSlot => {
+                const id = liveSlot.querySelector('.slot-id').textContent;
+                const isAvailable = liveSlot.classList.contains('available') || liveSlot.classList.contains('ev-charging');
+                const isEV = liveSlot.classList.contains('ev-charging');
+                
+                const slotCard = document.createElement('div');
+                slotCard.className = `slot-selector-card ${isAvailable ? 'available' : 'occupied'}`;
+                slotCard.dataset.slotId = id;
+                
+                slotCard.innerHTML = `
+                    <div class="name">${id}${isEV ? ' ⚡' : ''}</div>
+                    <div class="status">${isAvailable ? 'Vacant' : 'Full'}</div>
+                `;
+                
+                if (isAvailable) {
+                    slotCard.addEventListener('click', () => {
+                        const prevSelected = modalSlotGrid.querySelector('.slot-selector-card.selected');
+                        if (prevSelected) prevSelected.classList.remove('selected');
+                        
+                        slotCard.classList.add('selected');
+                        selectedSlot = id;
+                        document.getElementById('btn-step1-next').removeAttribute('disabled');
+                    });
+                }
+                
+                modalSlotGrid.appendChild(slotCard);
+            });
+        }
+
+        // Stepper Navigation
+        function navigateToStep(stepNum) {
+            steps.forEach(s => s.classList.remove('active'));
+            dots.forEach(d => {
+                const dotStep = parseInt(d.dataset.step);
+                d.className = 'step-dot';
+                if (dotStep === stepNum) {
+                    d.classList.add('active');
+                } else if (dotStep < stepNum) {
+                    d.classList.add('completed');
+                }
+            });
+
+            document.getElementById(`modal-step-${stepNum}`).classList.add('active');
+            currentStep = stepNum;
+        }
+
+        // Step 1: Next Action
+        document.getElementById('btn-step1-next').addEventListener('click', () => {
+            if (selectedSlot) {
+                navigateToStep(2);
+            }
+        });
+
+        // Step 2: Form submission actions
+        document.getElementById('btn-step2-next').addEventListener('click', (e) => {
+            const inputVal = document.getElementById('vehicle-number').value.trim();
+            if (!inputVal) {
+                alert('Please enter your vehicle registration number.');
+                return;
+            }
+            
+            vehiclePlate = inputVal.toUpperCase();
+            
+            // Get selected duration label text
+            const durationEl = document.getElementById('duration-select');
+            stayDuration = durationEl.options[durationEl.selectedIndex].text;
+            
+            navigateToStep(3);
+        });
+
+        document.getElementById('btn-step2-prev').addEventListener('click', () => {
+            navigateToStep(1);
+        });
+
+        // Step 3: Payment Actions
+        document.getElementById('btn-simulate-pay').addEventListener('click', () => {
+            // Hide Gateways, show loader
+            document.getElementById('payment-gateways').style.display = 'none';
+            document.getElementById('payment-processing').style.display = 'flex';
+            
+            // Simulate 2 seconds UPI verification delay
+            setTimeout(() => {
+                // Populate Ticket details
+                document.getElementById('ticket-slot-id').textContent = selectedSlot;
+                document.getElementById('ticket-vehicle-plate').textContent = vehiclePlate;
+                document.getElementById('ticket-duration').textContent = stayDuration;
+                
+                // Make a random booking ref number
+                const randomRef = `PS-${Math.floor(1000 + Math.random() * 9000)}-${selectedSlot}`;
+                document.getElementById('ticket-booking-ref').textContent = randomRef;
+                
+                navigateToStep(4);
+            }, 2200);
+        });
+
+        document.getElementById('btn-step3-prev').addEventListener('click', () => {
+            navigateToStep(2);
+        });
+
+        // Step 4: Reset & Close flow
+        document.getElementById('btn-close-receipt').addEventListener('click', () => {
+            // Update the slot simulator grid to reflect that this slot is now occupied
+            const simulatorSlot = liveSimGrid.querySelector(`[data-slot="${selectedSlot}"]`);
+            if (simulatorSlot) {
+                simulatorSlot.className = 'sim-slot occupied';
+                simulatorSlot.querySelector('.slot-status').textContent = 'Occupied';
+            }
+            
+            bookingModalOverlay.classList.remove('open');
+            resetBookingFlow();
+        });
+
+        function resetBookingFlow() {
+            currentStep = 1;
+            selectedSlot = null;
+            vehiclePlate = '';
+            stayDuration = '1 Hour';
+            
+            // Reset forms
+            document.getElementById('booking-flow-form').reset();
+            
+            // Reset visible states
+            document.getElementById('payment-gateways').style.display = 'block';
+            document.getElementById('payment-processing').style.display = 'none';
+            
+            document.getElementById('btn-step1-next').setAttribute('disabled', 'true');
+            
+            navigateToStep(1);
+        }
+    </script>
+</body>
+</html>
